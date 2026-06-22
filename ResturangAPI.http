@@ -1,0 +1,6 @@
+@ResturangAPI_HostAddress = http://localhost:5269
+
+GET {{ResturangAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
