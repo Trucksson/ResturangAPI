@@ -41,6 +41,7 @@ namespace ResturangAPI.Controllers
             return booking;
         }
         // POST
+        [AllowAnonymous] // Anonyma användare kan göra bokningar (lösning kanske)
         [HttpPost]
         public async Task<ActionResult<Booking>> PostBooking(Booking booking)
         {
@@ -56,14 +57,18 @@ namespace ResturangAPI.Controllers
                 return Conflict(new { message = "Detta bord är redan bokat inom 2 timmar från den valda tiden" });
             }
 
-            // Check if table exists
-            var tableExists = await _context.Tables.AnyAsync(t => t.Id == booking.TableId);
-            if (!tableExists)
+            // Check if table exists and capacity
+            var table = await _context.Tables.FindAsync(booking.TableId);
+            if (table == null)
             {
                 return BadRequest(new { message = "Bordet finns inte" });
             }
 
-            // 
+            if (booking.NumberOfGuests > table.capacity)
+            {
+                return BadRequest(new { message = "Antalet gäster överstiger bordets kapacitet" });
+            }
+            
             var customerExists = await _context.Customers.AnyAsync(c => c.Id == booking.CustomerId);
             if (!customerExists)
             {
@@ -95,6 +100,18 @@ namespace ResturangAPI.Controllers
             if (conflictingBooking != null)
             {
                 return Conflict(new { message = "Detta bord är redan bokat inom 2 timmar från den valda tiden" });
+            }
+
+            // Check table
+            var table = await _context.Tables.FindAsync(booking.TableId);
+            if (table == null)
+            {
+                return BadRequest(new { message = "Bordet finns inte" });
+            }
+
+            if (booking.NumberOfGuests > table.capacity)
+            {
+                return BadRequest(new { message = "Antalet gäster överstiger bordets kapacitet" });
             }
 
             _context.Entry(booking).State = EntityState.Modified;

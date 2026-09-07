@@ -21,11 +21,11 @@ namespace ResturangAPI.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Admin>>> GetAdmins()
         {
-            // Använd DTOS istället / Async
+            
             return await _context.Admins.ToListAsync();
         }
 
-        // GET
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<Admin>> GetAdmin(int id)
         {

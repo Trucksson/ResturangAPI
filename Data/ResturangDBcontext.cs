@@ -18,7 +18,7 @@ namespace ResturangAPI.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Table
+           
             modelBuilder.Entity<Table>(eb =>
             {
                 eb.HasKey(t => t.Id);
@@ -27,7 +27,7 @@ namespace ResturangAPI.Data
                 eb.Property(t => t.capacity).IsRequired();
             });
 
-            // Customer
+           
             modelBuilder.Entity<Customer>(eb =>
             {
                 eb.HasKey(c => c.Id);
@@ -40,33 +40,39 @@ namespace ResturangAPI.Data
                   .OnDelete(DeleteBehavior.Cascade);
             });
 
-            // Booking
+           
             modelBuilder.Entity<Booking>(eb =>
             {
                 eb.HasKey(b => b.Id);
                 eb.Property(b => b.BookingTime).IsRequired();
                 eb.Property(b => b.NumberOfGuests).IsRequired();
                 eb.HasOne(b => b.Table)
-                  .WithMany() // Lägg till List<Booking> Bookings i Table-modellen senare för tvåvägsnavigering
+                  .WithMany() 
                   .HasForeignKey(b => b.TableId)
                   .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Admin
+            
             modelBuilder.Entity<Admin>(eb =>
             {
                 eb.HasKey(a => a.Id);
                 eb.Property(a => a.Username).IsRequired();
                 eb.Property(a => a.PasswordHash).IsRequired();
 
-
+            
+                eb.HasData(new Admin
+                {
+                    Id = 999,  
+                    Username = "Admin",
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin")
+                });
             });
 
-            // MenuItem
+          
             modelBuilder.Entity<MenuItem>(eb =>
             {
                 eb.HasKey(m => m.Id);
-                eb.Property(m => m.MenuItemName).IsRequired();
+                eb.Property(m => m.Name).IsRequired();
                 eb.Property(m => m.Price).IsRequired().HasColumnType("decimal(18,2)");
                 eb.Property(m => m.Description).IsRequired(false);
                 eb.Property(m => m.IsPopular).IsRequired();

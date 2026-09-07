@@ -24,7 +24,7 @@ namespace ResturangAPI.Controllers
             return await _context.MenuItems.ToListAsync();
         }
 
-        // GET: api menuitem
+       
         [HttpGet("{id}")]
         public async Task<ActionResult<MenuItem>> Get(int id)
         {
@@ -36,7 +36,7 @@ namespace ResturangAPI.Controllers
             return menuItem;
         }
 
-        // POST: api/MenuItem
+        // POST
         [HttpPost]
         public async Task<ActionResult<MenuItem>> Post([FromBody] MenuItem menuItem)
         {

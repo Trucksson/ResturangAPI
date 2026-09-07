@@ -34,6 +34,14 @@ namespace ResturangAPI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Admins");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 999,
+                            PasswordHash = "$2a$11$YY7ka1Nc4h4Wym8AA3zfR.EmuAAwYcBjasdt4pdbEEAEAuXCtsvEG",
+                            Username = "Admin"
+                        });
                 });
 
             modelBuilder.Entity("ResturangAPI.Models.Booking", b =>
@@ -91,13 +99,16 @@ namespace ResturangAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("BildUrl")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsPopular")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("MenuItemName")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

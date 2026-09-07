@@ -18,21 +18,26 @@ namespace ResturangAPI.Controllers
             _context = context;
         }
 
-        // GET: api/Table
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Table>>> GetTables()
         {
             return await _context.Tables.ToListAsync();
         }
 
-        // GET
+       
         [AllowAnonymous]
         [HttpGet("available")]
         public async Task<ActionResult<IEnumerable<Table>>> GetAvailableTables(
             [FromQuery] DateTime bookingTime,
             [FromQuery] int guests)
         {
-            // 
+            if (guests <= 0)
+            {
+                return BadRequest(new { message = "Guests must be greater than 0" });
+            }
+
+          
             var bookedTableIds = await _context.Bookings
                 .Where(b =>
                     b.BookingTime >= bookingTime.AddHours(-2) &&
@@ -40,16 +45,52 @@ namespace ResturangAPI.Controllers
                 .Select(b => b.TableId)
                 .ToListAsync();
 
-            // 
+        
             var availableTables = await _context.Tables
                 .Where(t => t.capacity >= guests)
                 .Where(t => !bookedTableIds.Contains(t.Id))
+                .OrderBy(t => t.capacity)
+                .ThenBy(t => t.tableNumber)
                 .ToListAsync();
 
             return Ok(availableTables);
         }
 
-        // GET: api
+        
+        [AllowAnonymous]
+        [HttpGet("suggest")]
+        public async Task<ActionResult<Table>> GetSuggestedTable(
+            [FromQuery] DateTime bookingTime,
+            [FromQuery] int guests)
+        {
+            if (guests <= 0)
+            {
+                return BadRequest(new { message = "Guests must be greater than 0" });
+            }
+
+            var bookedTableIds = await _context.Bookings
+                .Where(b =>
+                    b.BookingTime >= bookingTime.AddHours(-2) &&
+                    b.BookingTime <= bookingTime.AddHours(2))
+                .Select(b => b.TableId)
+                .ToListAsync();
+
+            var suggested = await _context.Tables
+                .Where(t => t.capacity >= guests)
+                .Where(t => !bookedTableIds.Contains(t.Id))
+                .OrderBy(t => t.capacity) 
+                .ThenBy(t => t.tableNumber)
+                .FirstOrDefaultAsync();
+
+            if (suggested == null)
+            {
+                return NotFound(new { message = "No available table fits the requested number of guests at this time" });
+            }
+
+            return Ok(suggested);
+        }
+
+       
         [HttpGet("{id}")]
         public async Task<ActionResult<Table>> GetTable(int id)
         {
@@ -100,7 +141,7 @@ namespace ResturangAPI.Controllers
             return NoContent();
         }
 
-        // DELETE
+     
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTable(int id)
         {

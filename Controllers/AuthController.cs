@@ -26,7 +26,7 @@ namespace ResturangAPI.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
-            // Find admin by username
+           
             var admin = await _context.Admins
                 .FirstOrDefaultAsync(a => a.Username == request.Username);
 
